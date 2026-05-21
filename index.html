@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the company | Post-KO Email Drafter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #FF385C;
+    --primary-dark: #E61E4D;
+    --primary-soft: #FFF4F6;
+    --primary-border: #FFD1DA;
+    --teal: #0fa8c0;
+    --teal-soft: #ecfeff;
+    --teal-border: #cffafe;
+    --warning: #d97759;
+    --warning-soft: #fdece4;
+    --card-bg: #ffffff;
+    --card-border: #e8e5f5;
+    --card-shadow: 0 2px 16px rgba(0,0,0,0.04);
+    --header-bar-bg: #fafbfc;
+    --divider: #f3f4f6;
+    --body-text: #111111;
+    --muted: #b8b8b8;
+    --section-title: #374151;
+    --page-bg: #fafafa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--body-text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 32px 80px; }
+
+  /* Page header */
+  .page-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .page-title { font: 700 27px/1.1 'Outfit', sans-serif; letter-spacing: -0.02em; margin: 0; color: var(--body-text); }
+  .page-sub { font: 400 13px 'Outfit', sans-serif; color: #717171; margin-top: 4px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; font: 600 10px/1 'DM Sans', sans-serif; padding: 6px 10px; border-radius: 100px; background: #fff; border: 1px solid var(--card-border); color: var(--muted); text-transform: uppercase; letter-spacing: 0.10em; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #d9d9d9; }
+  .status-dot.ok { background: #00A699; }
+
+  /* Card pattern */
+  .card { margin-bottom: 18px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; overflow: hidden; box-shadow: var(--card-shadow); }
+  .card-header {
+    padding: 14px 22px;
+    background: var(--header-bar-bg);
+    border-bottom: 1px solid var(--divider);
+    font: 700 11px/1 'DM Sans', sans-serif;
+    color: var(--section-title);
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .card-header-meta { font: 400 10px 'DM Sans', sans-serif; color: var(--muted); letter-spacing: 0; text-transform: none; }
+  .card-body { padding: 18px 22px 20px; }
+
+  /* Form fields */
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label { display: block; font: 700 10px/1 'DM Sans', sans-serif; color: var(--section-title); text-transform: uppercase; letter-spacing: 0.10em; margin-bottom: 7px; }
+  .field-hint { font: 400 11px 'Outfit', sans-serif; color: var(--muted); margin-top: 5px; font-style: italic; }
+
+  input[type=text], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    font: 400 13px 'Outfit', sans-serif;
+    color: var(--body-text);
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.55; }
+  textarea.transcript { min-height: 220px; font: 400 12.5px/1.55 ui-monospace, "SF Mono", Menlo, monospace; }
+  textarea.dragging { border-color: var(--teal); background: var(--teal-soft); }
+  .checkbox-row { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font: 400 14px 'Outfit', sans-serif; color: var(--body-text); user-select: none; }
+  .checkbox-row input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary); }
+  .qr-row { display: flex; align-items: center; gap: 14px; }
+  .qr-preview-wrap { width: 88px; height: 88px; border: 1px solid var(--card-border); border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden; flex-shrink: 0; }
+  .qr-preview { width: 100%; height: 100%; object-fit: contain; }
+  .qr-empty { font: 400 10px 'DM Sans', sans-serif; color: var(--muted); text-align: center; padding: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .qr-controls { display: flex; flex-direction: column; gap: 6px; }
+  .qr-controls .btn { padding: 8px 14px; font-size: 12px; }
+  /* QR appended to bottom of rendered emails */
+  .qr-footer { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--divider); text-align: left; }
+  .qr-footer img { width: 130px; height: 130px; }
+
+  /* Tier picker - color-coded by metal */
+  .tier-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tier-btn {
+    padding: 14px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--card-border);
+    background: #fff;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+    font-family: inherit;
+    position: relative;
+    overflow: hidden;
+  }
+  .tier-name { font: 700 14px 'Outfit', sans-serif; color: var(--body-text); letter-spacing: -0.01em; display: block; }
+  .tier-sub { display: block; font: 600 9px/1.3 'DM Sans', sans-serif; color: var(--muted); margin-top: 5px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Bronze - warm amber */
+  .tier-btn[data-tier="bronze"]         { border-color: #E8D2B0; }
+  .tier-btn[data-tier="bronze"]:hover   { border-color: #C9956A; background: #FBF1E4; }
+  .tier-btn[data-tier="bronze"].active  { border-color: #B97D2A; background: #FBF1E4; box-shadow: inset 0 0 0 1px #B97D2A; }
+  .tier-btn[data-tier="bronze"].active .tier-name { color: #8C5A1F; }
+  .tier-btn[data-tier="bronze"].active .tier-sub  { color: #B97D2A; }
+
+  /* Silver - cool gray-blue */
+  .tier-btn[data-tier="silver"]         { border-color: #D5DCE5; }
+  .tier-btn[data-tier="silver"]:hover   { border-color: #A8B5C5; background: #F0F3F7; }
+  .tier-btn[data-tier="silver"].active  { border-color: #6F7D8C; background: #F0F3F7; box-shadow: inset 0 0 0 1px #6F7D8C; }
+  .tier-btn[data-tier="silver"].active .tier-name { color: #4A5664; }
+  .tier-btn[data-tier="silver"].active .tier-sub  { color: #6F7D8C; }
+
+  /* Gold - warm yellow-gold */
+  .tier-btn[data-tier="gold"]           { border-color: #EBD68F; }
+  .tier-btn[data-tier="gold"]:hover     { border-color: #D4A017; background: #FAF3D9; }
+  .tier-btn[data-tier="gold"].active    { border-color: #C9A227; background: #FAF3D9; box-shadow: inset 0 0 0 1px #C9A227; }
+  .tier-btn[data-tier="gold"].active .tier-name { color: #8A6E15; }
+  .tier-btn[data-tier="gold"].active .tier-sub  { color: #C9A227; }
+
+  /* Platinum - cool plum-lavender */
+  .tier-btn[data-tier="platinum"]         { border-color: #D4CCE8; }
+  .tier-btn[data-tier="platinum"]:hover   { border-color: #9A8FBD; background: #EFE9F9; }
+  .tier-btn[data-tier="platinum"].active  { border-color: #8B7AB8; background: #EFE9F9; box-shadow: inset 0 0 0 1px #8B7AB8; }
+  .tier-btn[data-tier="platinum"].active .tier-name { color: #5F4D8C; }
+  .tier-btn[data-tier="platinum"].active .tier-sub  { color: #8B7AB8; }
+
+  /* Buttons */
+  .btn-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px;
+    border-radius: 100px;
+    font: 600 13px 'DM Sans', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn-secondary { background: #fff; color: var(--body-text); border: 1px solid var(--card-border); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--body-text); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Output area */
+  .output-card { display: none; }
+  .output-card.visible { display: block; }
+  .status-line {
+    font: 600 11px 'DM Sans', sans-serif;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    margin-bottom: 12px;
+    min-height: 16px;
+  }
+  .status-line.streaming::after { content: '...'; animation: dots 1.2s infinite; }
+  @keyframes dots { 0%,20% { content: '.'; } 40% { content: '..'; } 60%,100% { content: '...'; } }
+  .status-line.done { color: #00766B; }
+  .email-output {
+    background: #fafbfc;
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'Figtree', sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    color: var(--body-text);
+    min-height: 100px;
+    outline: none;
+  }
+  .email-output strong { font-weight: 700; }
+  .email-output[contenteditable=true]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .editable-hint { font: 400 11px 'Outfit', sans-serif; color: var(--muted); margin-top: 6px; font-style: italic; }
+
+  /* Redraft + history */
+  .redraft-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--divider); }
+  .redraft-section textarea { min-height: 70px; }
+  .history-card details { padding: 0; }
+  .history-card summary { cursor: pointer; padding: 14px 22px; font: 700 11px 'DM Sans', sans-serif; color: var(--section-title); letter-spacing: 0.10em; text-transform: uppercase; user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  .history-card summary::-webkit-details-marker { display: none; }
+  .history-card summary::before { content: '▸'; display: inline-block; margin-right: 8px; font-size: 10px; transition: transform .15s; }
+  .history-card details[open] summary::before { transform: rotate(90deg); }
+  .history-list { padding: 0 22px 18px; }
+  .history-empty { padding: 0 22px 18px; font: 400 13px 'Outfit', sans-serif; color: var(--muted); font-style: italic; }
+  .history-item { border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .history-item-header { padding: 11px 14px; background: var(--header-bar-bg); display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  .history-item-title { font: 600 13px 'Outfit', sans-serif; color: var(--body-text); }
+  .history-item-meta { font: 400 11px 'DM Sans', sans-serif; color: var(--muted); }
+  .history-item-revision { display: inline-block; font: 600 9px 'DM Sans', sans-serif; color: var(--accent-plum); background: var(--accent-plum-soft); padding: 2px 7px; border-radius: 100px; margin-left: 6px; letter-spacing: 0.06em; }
+  .history-item-body { display: none; padding: 14px 18px; border-top: 1px solid var(--divider); background: #fff; }
+  .history-item.open .history-item-body { display: block; }
+  .history-item-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .history-item-actions .btn { padding: 7px 14px; font-size: 12px; }
+  .btn-danger { background: #fff; color: #C8133C; border: 1px solid #FFC2D0; }
+  .btn-danger:hover { background: #FFE9EE; }
+  .history-item-feedback { font: italic 12px 'Outfit', sans-serif; color: var(--accent-plum); margin-bottom: 8px; padding: 8px 12px; background: var(--accent-plum-soft); border-radius: 8px; }
+  .flags-section { margin-top: 16px; }
+  .flags-label { font: 700 10px 'DM Sans', sans-serif; color: var(--warning); text-transform: uppercase; letter-spacing: 0.10em; margin-bottom: 7px; }
+  .flags-output {
+    background: var(--warning-soft);
+    border: 1px solid #f0c8b3;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font: 400 12.5px/1.6 'Outfit', sans-serif;
+    color: var(--body-text);
+    white-space: pre-wrap;
+  }
+  .copy-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .copy-success { font: 600 11px 'DM Sans', sans-serif; color: #00766B; letter-spacing: 0.10em; text-transform: uppercase; opacity: 0; transition: opacity .2s; }
+  .copy-success.show { opacity: 1; }
+  .usage { font: 400 10px 'DM Sans', sans-serif; color: var(--muted); margin-top: 12px; text-align: right; letter-spacing: 0.02em; }
+
+  .error { background: var(--warning-soft); color: #8a3a1c; padding: 12px 16px; border-radius: 10px; font: 400 13px 'Outfit', sans-serif; border: 1px solid #f0c8b3; }
+
+  @media (max-width: 700px) {
+    .page { padding: 20px 16px 60px; }
+    .tier-grid { grid-template-columns: repeat(2, 1fr); }
+    .page-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Post-KO Email Drafter</h1>
+      <div class="page-sub">Polished kickoff follow-up emails from a transcript and deck.</div>
+    </div>
+    <div class="status-pill"><span class="status-dot" id="api-dot"></span><span id="api-status">checking</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Client &middot; Tier</div>
+    <div class="card-body">
+      <div class="field">
+        <label class="field-label" for="client-picker">Client (from Salesforce - all active clients)</label>
+        <select id="client-picker" style="width:100%; padding:10px 12px; border:1px solid var(--divider); border-radius:8px; font:14px Figtree,sans-serif; background:#fff;">
+          <option value="">Loading clients from Salesforce…</option>
+        </select>
+        <div class="field-hint" id="client-picker-hint">All Client Onboarding records assigned to you with stage != Complete. Sorted by name. Tier + KO deck URL auto-fill on selection.</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="client-name">Client name (auto-fills from picker, editable)</label>
+        <input type="text" id="client-name" placeholder='e.g., Bay Logistics or Bay Logistics'>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label class="field-label">Tier</label>
+        <div class="tier-grid">
+          <button class="tier-btn" data-tier="bronze"><span class="tier-name">Bronze</span><span class="tier-sub">4 templates</span></button>
+          <button class="tier-btn" data-tier="silver"><span class="tier-name">Silver</span><span class="tier-sub">+ EKO call</span></button>
+          <button class="tier-btn" data-tier="gold"><span class="tier-name">Gold</span><span class="tier-sub">+ bi-weekly</span></button>
+          <button class="tier-btn" data-tier="platinum"><span class="tier-name">Platinum</span><span class="tier-sub">+ bi-weekly</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Inputs <span class="card-header-meta">Transcript + Slides URL</span></div>
+    <div class="card-body">
+      <div class="field">
+        <label class="field-label" for="transcript">Meeting transcript</label>
+        <textarea id="transcript" class="transcript" placeholder="Paste the transcript here, or drag and drop a .txt or .vtt file..."></textarea>
+        <div class="field-hint" id="transcript-hint">Drag a .txt or .vtt transcript file directly onto the box above, or pick a client from the dropdown to auto-fetch from Chorus.</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="deck-url">KO deck URL (Google Slides)</label>
+        <input type="text" id="deck-url" placeholder="https://docs.google.com/presentation/d/...">
+        <div class="field-hint">Deck content auto-extracts via Google Slides. Used for contact emails, names, dates.</div>
+      </div>
+      <div class="field">
+        <label class="checkbox-row" for="app-launched">
+          <input type="checkbox" id="app-launched">
+          <span>the company app/experience is live for this client</span>
+        </label>
+        <div class="field-hint">Check this to include the app launch block. Overrides transcript detection.</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="additional-notes">Additional notes (optional)</label>
+        <textarea id="additional-notes" placeholder="Anything that came up after the call, side-conversation context, or details to integrate that aren't in the transcript..."></textarea>
+        <div class="field-hint">Free-form context. The drafter will integrate these where they naturally fit.</div>
+      </div>
+      <div class="field" id="qr-field">
+        <label class="field-label">QR code (auto-added to bottom of every email)</label>
+        <div class="qr-row">
+          <div class="qr-preview-wrap">
+            <img id="qr-preview" class="qr-preview" alt="QR preview" style="display:none">
+            <div id="qr-empty" class="qr-empty">No QR set</div>
+          </div>
+          <div class="qr-controls">
+            <input type="file" id="qr-file-input" accept="image/png,image/jpeg,image/gif,image/svg+xml,image/webp" style="display:none">
+            <button type="button" class="btn btn-secondary" id="qr-upload-btn">Upload / replace</button>
+            <button type="button" class="btn btn-danger" id="qr-remove-btn" style="display:none">Remove</button>
+          </div>
+        </div>
+        <div class="field-hint">Set once, attaches to every drafted email at the bottom. Copies along with the email body when you click "Copy email".</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="draft-btn">Draft email</button>
+        <button class="btn btn-secondary" id="clear-btn">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card output-card" id="output-card">
+    <div class="card-header">Generated Email <span class="card-header-meta" id="output-meta"></span></div>
+    <div class="card-body">
+      <div class="status-line" id="status"></div>
+      <div class="email-output" id="email-output" contenteditable="false"></div>
+      <div class="editable-hint" id="editable-hint" style="display:none">Click into the email above to edit text directly. Changes are saved to history when you click "Save edits".</div>
+      <div class="flags-section" id="flags-section" style="display:none">
+        <div class="flags-label">⚠ Flags to review before sending</div>
+        <div class="flags-output" id="flags-output"></div>
+      </div>
+      <div class="copy-row">
+        <button class="btn btn-secondary" id="copy-btn">Copy email</button>
+        <button class="btn btn-secondary" id="edit-btn" style="display:none">Edit inline</button>
+        <button class="btn btn-secondary" id="save-edits-btn" style="display:none">Save edits</button>
+        <span class="copy-success" id="copy-success">✓ Copied</span>
+      </div>
+      <div class="usage" id="usage"></div>
+
+      <div class="redraft-section" id="redraft-section" style="display:none">
+        <label class="field-label" for="feedback">Feedback for revision</label>
+        <textarea id="feedback" placeholder="e.g., 'Make the tone warmer.' / 'Mention that the contract is already signed.' / 'Add a sentence about the next meeting agenda.'"></textarea>
+        <div class="field-hint">Specific changes or additions you want in the next version. The drafter will keep what's working and only revise what you flag.</div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn btn-primary" id="redraft-btn">Redraft with feedback</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ DRAFT HISTORY ════════════ -->
+  <div class="card history-card" id="history-card">
+    <details id="history-details" open>
+      <summary>📋 Completed drafts <span class="card-header-meta" id="history-count">0</span></summary>
+      <div class="history-list" id="history-list"></div>
+      <div class="history-empty" id="history-empty">No drafts yet. Drafts auto-save here when you generate them.</div>
+    </details>
+  </div>
+</div>
+
+<script>
+// Render plain markdown bold (**text**) as <strong> in the output box.
+// Escapes HTML first so we don't open an XSS hole. Global so the main draft
+// handler, the redraft handler, AND loadHistory can all use it.
+function renderEmailHtml(text) {
+  const escaped = (text || '').toString()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  // Markdown links [text](url) → <a> (must run before bold so brackets don't fight asterisks)
+  const LINK_STYLE = 'color:#0B5CFF; text-decoration:underline';
+  let processed = escaped.replace(
+    /\[([^\]\n]+)\]\(([^)\s]+)\)/g,
+    `<a href="$2" style="${LINK_STYLE}">$1</a>`
+  );
+  // Auto-link bare "example.com" — but skip text inside existing <a>...</a> tags
+  processed = processed.split(/(<a [^>]*>.*?<\/a>)/g).map(chunk => {
+    if (chunk.startsWith('<a ')) return chunk;
+    return chunk.replace(
+      /\byour-company\.com\b/g,
+      `<a href="https://www.example.com" style="${LINK_STYLE}">example.com</a>`
+    );
+  }).join('');
+  // Bold
+  processed = processed.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+  // Block rendering: hyphen-bullet blocks → <ul>, everything else → <p>.
+  // Inline styles so Gmail respects spacing on paste (it strips external stylesheets).
+  let html = processed.split(/\n\s*\n/)
+    .map(block => {
+      const lines = block.split('\n').filter(l => l.trim().length > 0);
+      if (lines.length === 0) return '';
+      const isList = lines.every(l => /^\s*-\s+/.test(l));
+      if (isList) {
+        const items = lines
+          .map(l => l.replace(/^\s*-\s+/, ''))
+          .map(item => `<li style="margin:0 0 6px 0">${item}</li>`)
+          .join('');
+        return `<ul style="margin:0 0 12px 0; padding-left:24px">${items}</ul>`;
+      }
+      return `<p style="margin:0 0 12px 0">${block.replace(/\n/g, '<br>')}</p>`;
+    })
+    .join('');
+  if (_qrDataUri) {
+    html += `<div class="qr-footer"><img src="${_qrDataUri}" alt="the company QR code"></div>`;
+  }
+  return html;
+}
+
+// Loaded once on page boot. All subsequent renders include it if set.
+let _qrDataUri = null;
+
+async function loadQr() {
+  try {
+    const r = await fetch('/api/qr');
+    const j = await r.json();
+    _qrDataUri = j.data_uri || null;
+    const img = document.getElementById('qr-preview');
+    const empty = document.getElementById('qr-empty');
+    const removeBtn = document.getElementById('qr-remove-btn');
+    if (_qrDataUri) {
+      img.src = _qrDataUri;
+      img.style.display = '';
+      empty.style.display = 'none';
+      removeBtn.style.display = '';
+    } else {
+      img.style.display = 'none';
+      empty.style.display = '';
+      removeBtn.style.display = 'none';
+    }
+  } catch (e) { console.warn('Failed to load QR:', e); }
+}
+
+document.getElementById('qr-upload-btn').addEventListener('click', () => {
+  document.getElementById('qr-file-input').click();
+});
+
+document.getElementById('qr-file-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  // Read as data URI
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const dataUri = reader.result;
+    try {
+      const r = await fetch('/api/qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data_uri: dataUri }),
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Upload failed');
+      await loadQr();
+    } catch (err) { alert('QR upload failed: ' + err.message); }
+  };
+  reader.readAsDataURL(file);
+  // Reset the input so re-uploading the same file still fires change
+  e.target.value = '';
+});
+
+document.getElementById('qr-remove-btn').addEventListener('click', async () => {
+  if (!confirm('Remove the QR code from all future drafts?')) return;
+  try {
+    await fetch('/api/qr/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    await loadQr();
+  } catch (e) { alert('Failed to remove: ' + e.message); }
+});
+
+loadQr();
+
+// ── Salesforce client picker ─────────────────────────────────────────────────
+async function loadClients() {
+  const picker = document.getElementById('client-picker');
+  const hint   = document.getElementById('client-picker-hint');
+  try {
+    const r = await fetch('/api/clients');
+    const j = await r.json();
+    if (!j.ok) {
+      picker.innerHTML = '<option value="">Salesforce unavailable - enter client manually below</option>';
+      hint.innerHTML = `<span style="color:#C9525B">SF error: ${escHtml(j.error || 'unknown')}. If token expired, run <code>cloudflared access login https://crm-proxy.internal.example.com</code></span>`;
+      return;
+    }
+    window._sfClients = j.clients || [];
+    if (window._sfClients.length === 0) {
+      picker.innerHTML = '<option value="">No clients in Sales/AM Handoff right now</option>';
+      return;
+    }
+    const opts = ['<option value="">Pick a client to auto-fill tier + KO deck URL…</option>']
+      .concat(window._sfClients.map((c, i) =>
+        `<option value="${i}">${escHtml(c.name)} - ${escHtml((c.tier || 'no tier').toUpperCase())} - ${escHtml(c.stage || '—')}</option>`
+      ));
+    picker.innerHTML = opts.join('');
+  } catch (e) {
+    picker.innerHTML = '<option value="">Error loading clients - enter manually below</option>';
+    hint.textContent = 'Network error: ' + e.message;
+  }
+}
+
+async function fetchChorusTranscript(clientName) {
+  const tEl    = document.getElementById('transcript');
+  const tHint  = document.getElementById('transcript-hint');
+  if (!clientName) return;
+  // Visible feedback while the fetch runs (Chorus calls take ~2-5s)
+  const originalPlaceholder = tEl.placeholder;
+  tEl.placeholder = `Pulling kickoff transcript from Chorus for "${clientName}"…`;
+  tEl.style.opacity = '0.6';
+  if (tHint) tHint.textContent = `⏳ Fetching from Chorus…`;
+  try {
+    const r = await fetch(`/api/transcript?client=${encodeURIComponent(clientName)}`);
+    const j = await r.json();
+    if (j.ok && j.transcript_text) {
+      tEl.value = j.transcript_text;
+      if (tHint) {
+        const viaLabel = j.matched_via === 'participant_company_or_domain'
+          ? ' <span style="color:#7A6B4F">(matched via participant info, not subject)</span>'
+          : '';
+        tHint.innerHTML = `✓ Pulled from Chorus — <em>${escHtml(j.subject)}</em> on ${escHtml(j.date_iso.slice(0,10))}${viaLabel}. <a href="${escHtml(j.chorus_url)}" target="_blank" style="color:#0B5CFF">Open in Chorus ↗</a>`;
+      }
+    } else {
+      // No call found — leave transcript box empty so she can paste/drag manually
+      if (tHint) {
+        tHint.innerHTML = `<span style="color:#C9525B">No Chorus transcript auto-found.</span> ${escHtml(j.error || '')} Drop a .vtt/.txt file on the box or paste manually.`;
+      }
+    }
+  } catch (e) {
+    if (tHint) tHint.textContent = `Chorus fetch error: ${e.message}. Paste transcript manually.`;
+  } finally {
+    tEl.placeholder = originalPlaceholder;
+    tEl.style.opacity = '1';
+  }
+}
+
+document.getElementById('client-picker').addEventListener('change', (e) => {
+  const idx = parseInt(e.target.value, 10);
+  if (Number.isNaN(idx) || !window._sfClients) return;
+  const c = window._sfClients[idx];
+  if (!c) return;
+  // Fill client name
+  document.getElementById('client-name').value = c.name || '';
+  // Click the matching tier button (re-uses existing tier-btn click handler so _tier state stays consistent)
+  const validTiers = ['bronze', 'silver', 'gold', 'platinum'];
+  if (c.tier && validTiers.includes(c.tier)) {
+    const btn = document.querySelector(`.tier-btn[data-tier="${c.tier}"]`);
+    if (btn) btn.click();
+  }
+  // Fill KO deck URL (or leave blank if SF doesn't have it yet)
+  const deckEl = document.getElementById('deck-url');
+  if (c.ko_deck_url) {
+    deckEl.value = c.ko_deck_url;
+    deckEl.style.borderColor = '';
+  } else {
+    deckEl.value = '';
+    deckEl.placeholder = 'No KO Deck link in Salesforce yet - paste manually';
+  }
+  // Auto-fetch the Chorus transcript (non-blocking; she can still paste manually if no match)
+  fetchChorusTranscript(c.name);
+});
+
+loadClients();
+
+let _tier = null;
+document.querySelectorAll('.tier-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    _tier = btn.dataset.tier;
+  });
+});
+
+const transcriptEl = document.getElementById('transcript');
+transcriptEl.addEventListener('dragover', e => { e.preventDefault(); transcriptEl.classList.add('dragging'); });
+transcriptEl.addEventListener('dragleave', () => transcriptEl.classList.remove('dragging'));
+transcriptEl.addEventListener('drop', e => {
+  e.preventDefault();
+  transcriptEl.classList.remove('dragging');
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let text = reader.result;
+    if (file.name.toLowerCase().endsWith('.vtt')) {
+      text = text.replace(/^WEBVTT.*?\n\n/s, '').replace(/^\d+\n/gm, '').replace(/^\d\d:\d\d:\d\d\.\d+ --> .*\n/gm, '');
+    }
+    transcriptEl.value = text.trim();
+  };
+  reader.readAsText(file);
+});
+
+async function checkStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const j = await r.json();
+    const dot = document.getElementById('api-dot');
+    const status = document.getElementById('api-status');
+    if (j.hasKey) { dot.classList.add('ok'); status.textContent = 'API ready'; }
+    else { status.textContent = 'No API key'; }
+  } catch (e) {
+    document.getElementById('api-status').textContent = 'Server unreachable';
+  }
+}
+checkStatus();
+
+const draftBtn = document.getElementById('draft-btn');
+const outputCard = document.getElementById('output-card');
+const statusEl = document.getElementById('status');
+const emailOutput = document.getElementById('email-output');
+const flagsSection = document.getElementById('flags-section');
+const flagsOutput = document.getElementById('flags-output');
+const usageEl = document.getElementById('usage');
+const outputMeta = document.getElementById('output-meta');
+
+draftBtn.addEventListener('click', async () => {
+  const client_name = document.getElementById('client-name').value.trim();
+  const transcript = transcriptEl.value.trim();
+  const deck_url = document.getElementById('deck-url').value.trim();
+  const app_launched = document.getElementById('app-launched').checked;
+  const additional_notes = document.getElementById('additional-notes').value.trim();
+
+  if (!client_name) { alert('Please enter a client name.'); return; }
+  if (!_tier) { alert('Please select a tier.'); return; }
+  if (!transcript) { alert('Please paste or drop a transcript.'); return; }
+
+  outputCard.classList.add('visible');
+  emailOutput.textContent = '';
+  flagsSection.style.display = 'none';
+  flagsOutput.textContent = '';
+  usageEl.textContent = '';
+  outputMeta.textContent = `${client_name} · ${_tier}`;
+  statusEl.classList.remove('done');
+  statusEl.classList.add('streaming');
+  statusEl.textContent = 'Starting';
+  draftBtn.disabled = true;
+  draftBtn.textContent = 'Drafting';
+
+  let fullText = '';
+
+  try {
+    const resp = await fetch('/api/draft', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_name, tier: _tier, transcript, deck_url, app_launched, additional_notes }),
+    });
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = line.slice(6);
+        if (payload === '[DONE]') continue;
+        try {
+          const data = JSON.parse(payload);
+          if (data.status) statusEl.textContent = data.status;
+          if (data.text) { fullText += data.text; emailOutput.innerHTML = renderEmailHtml(fullText); }
+          if (data.error) { statusEl.textContent = ''; emailOutput.innerHTML = `<div class="error">${data.error}</div>`; }
+          if (data.usage) {
+            const u = data.usage;
+            const cached = u.cache_read_input_tokens || 0;
+            const fresh = u.input_tokens || 0;
+            const modelName = u.model || 'claude-opus-4-7';
+            usageEl.textContent = `${u.output_tokens} output tokens · ${fresh} fresh + ${cached} cached input · ${modelName}`;
+          }
+          if (data.saved_id) { _currentDraftId = data.saved_id; }
+        } catch (e) {}
+      }
+    }
+
+    // Split email vs flags
+    const flagsRegex = /\n\n⚠️?[^\n]*\n/;
+    const flagsIdx = fullText.search(flagsRegex);
+    if (flagsIdx > -1) {
+      emailOutput.innerHTML = renderEmailHtml(fullText.slice(0, flagsIdx).trim());
+      flagsOutput.textContent = fullText.slice(flagsIdx).trim();
+      flagsSection.style.display = 'block';
+    }
+    statusEl.classList.remove('streaming');
+    statusEl.classList.add('done');
+    statusEl.textContent = '✓ Draft complete';
+    _currentDraftPlainText = fullText;
+    showPostDraftControls();
+    await loadHistory();
+  } catch (e) {
+    emailOutput.innerHTML = `<div class="error">${e.message}</div>`;
+    statusEl.classList.remove('streaming');
+    statusEl.textContent = '';
+  } finally {
+    draftBtn.disabled = false;
+    draftBtn.textContent = 'Draft email';
+  }
+});
+
+document.getElementById('clear-btn').addEventListener('click', () => {
+  document.getElementById('client-name').value = '';
+  transcriptEl.value = '';
+  document.getElementById('deck-url').value = '';
+  document.getElementById('app-launched').checked = false;
+  document.getElementById('additional-notes').value = '';
+  document.getElementById('feedback').value = '';
+  document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+  _tier = null;
+  outputCard.classList.remove('visible');
+  document.getElementById('redraft-section').style.display = 'none';
+  document.getElementById('edit-btn').style.display = 'none';
+  document.getElementById('save-edits-btn').style.display = 'none';
+  emailOutput.setAttribute('contenteditable', 'false');
+  document.getElementById('editable-hint').style.display = 'none';
+  _currentDraftId = null;
+  _currentDraftPlainText = '';
+});
+
+// Track the currently-displayed draft so we can revise / save edits against it
+let _currentDraftId = null;
+let _currentDraftPlainText = '';
+
+// Show the redraft + edit controls once we have a successful draft
+function showPostDraftControls() {
+  document.getElementById('redraft-section').style.display = 'block';
+  document.getElementById('edit-btn').style.display = '';
+}
+
+// Edit inline
+document.getElementById('edit-btn').addEventListener('click', () => {
+  emailOutput.setAttribute('contenteditable', 'true');
+  emailOutput.focus();
+  document.getElementById('editable-hint').style.display = 'block';
+  document.getElementById('edit-btn').style.display = 'none';
+  document.getElementById('save-edits-btn').style.display = '';
+});
+
+document.getElementById('save-edits-btn').addEventListener('click', async () => {
+  emailOutput.setAttribute('contenteditable', 'false');
+  document.getElementById('editable-hint').style.display = 'none';
+  document.getElementById('save-edits-btn').style.display = 'none';
+  document.getElementById('edit-btn').style.display = '';
+  // Persist the edited text to the history entry if we have one
+  if (_currentDraftId) {
+    try {
+      await fetch('/api/drafts/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: _currentDraftId, draft_text: emailOutput.innerText })
+      });
+      _currentDraftPlainText = emailOutput.innerText;
+      await loadHistory();
+    } catch (e) { console.warn('Failed to persist edits:', e); }
+  }
+});
+
+// Redraft with feedback
+document.getElementById('redraft-btn').addEventListener('click', async () => {
+  const feedback = document.getElementById('feedback').value.trim();
+  if (!feedback) { alert('Please write feedback before redrafting.'); return; }
+
+  const client_name = document.getElementById('client-name').value.trim();
+  const transcript = transcriptEl.value.trim();
+  const deck_url = document.getElementById('deck-url').value.trim();
+  const app_launched = document.getElementById('app-launched').checked;
+  const additional_notes = document.getElementById('additional-notes').value.trim();
+  const previous_draft = emailOutput.innerText;
+
+  if (!client_name || !_tier || !transcript) {
+    alert('Client name, tier, and transcript must still be filled.'); return;
+  }
+
+  // Stream the revised draft into the same output area
+  // Reset state: take the box out of edit mode and clear it cleanly
+  emailOutput.setAttribute('contenteditable', 'false');
+  document.getElementById('editable-hint').style.display = 'none';
+  document.getElementById('save-edits-btn').style.display = 'none';
+  document.getElementById('edit-btn').style.display = '';
+  emailOutput.innerHTML = '';
+  statusEl.classList.remove('done');
+  statusEl.classList.add('streaming');
+  statusEl.textContent = 'Revising';
+  document.getElementById('redraft-btn').disabled = true;
+  document.getElementById('redraft-btn').textContent = 'Redrafting...';
+  console.log('[redraft] starting with feedback:', feedback);
+
+  let fullText = '';
+  try {
+    const resp = await fetch('/api/draft', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_name, tier: _tier, transcript, deck_url, app_launched, additional_notes, previous_draft, feedback }),
+    });
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = line.slice(6);
+        if (payload === '[DONE]') continue;
+        try {
+          const data = JSON.parse(payload);
+          if (data.status) statusEl.textContent = data.status;
+          if (data.text) { fullText += data.text; emailOutput.innerHTML = renderEmailHtml(fullText); }
+          if (data.saved_id) _currentDraftId = data.saved_id;
+          if (data.usage) {
+            const u = data.usage;
+            const cached = u.cache_read_input_tokens || 0;
+            const fresh = u.input_tokens || 0;
+            usageEl.textContent = `${u.output_tokens} output tokens · ${fresh} fresh + ${cached} cached input · ${u.model || 'claude'}`;
+          }
+          if (data.error) { statusEl.textContent = ''; emailOutput.innerHTML = `<div class="error">${data.error}</div>`; }
+        } catch (e) {}
+      }
+    }
+    console.log('[redraft] streaming done. fullText length:', fullText.length, 'first 100:', fullText.slice(0, 100));
+    _currentDraftPlainText = fullText;
+    // Ensure the final render is applied (defensive — race conditions with stream finalization)
+    if (fullText) {
+      emailOutput.innerHTML = renderEmailHtml(fullText);
+    }
+    statusEl.classList.remove('streaming');
+    statusEl.classList.add('done');
+    statusEl.textContent = '✓ Redraft complete';
+    document.getElementById('feedback').value = '';
+    await loadHistory();
+  } catch (e) {
+    emailOutput.innerHTML = `<div class="error">${e.message}</div>`;
+    statusEl.classList.remove('streaming');
+  } finally {
+    document.getElementById('redraft-btn').disabled = false;
+    document.getElementById('redraft-btn').textContent = 'Redraft with feedback';
+  }
+});
+
+// ── Draft history ──────────────────────────────────────────────────────────
+async function loadHistory() {
+  try {
+    const r = await fetch('/api/drafts');
+    const j = await r.json();
+    const drafts = j.drafts || [];
+    document.getElementById('history-count').textContent = drafts.length + ' total';
+    document.getElementById('history-empty').style.display = drafts.length === 0 ? '' : 'none';
+    const listEl = document.getElementById('history-list');
+    listEl.innerHTML = drafts.map(d => `
+      <div class="history-item" data-id="${d.id}">
+        <div class="history-item-header" onclick="this.parentElement.classList.toggle('open')">
+          <div>
+            <div class="history-item-title">${escHtml(d.client_name || '(no client)')} <span style="font-size:11px;color:var(--muted);font-weight:400">· ${escHtml((d.tier || '').toUpperCase())}</span>${d.is_revision ? '<span class="history-item-revision">REVISION</span>' : ''}</div>
+            <div class="history-item-meta">${escHtml(d.created_at)} · ${escHtml(d.model || '')}</div>
+          </div>
+          <div style="font-size:18px;color:var(--muted)">▾</div>
+        </div>
+        <div class="history-item-body">
+          ${d.feedback ? `<div class="history-item-feedback"><strong>Feedback applied:</strong> ${escHtml(d.feedback)}</div>` : ''}
+          <div class="email-output" style="margin:0">${renderEmailHtml(d.draft_text || '')}</div>
+          <div class="history-item-actions">
+            <button class="btn btn-secondary" onclick="loadHistoryDraft('${d.id}')">Load to top</button>
+            <button class="btn btn-secondary" onclick="copyHistoryDraft('${d.id}', this)">Copy</button>
+            <button class="btn btn-danger"    onclick="deleteHistoryDraft('${d.id}')">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) { console.warn('Failed to load history:', e); }
+}
+
+function escHtml(s) {
+  return (s || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+window.loadHistoryDraft = async function(id) {
+  const r = await fetch('/api/drafts');
+  const j = await r.json();
+  const d = (j.drafts || []).find(x => x.id === id);
+  if (!d) return;
+  // Repopulate form
+  document.getElementById('client-name').value = d.client_name || '';
+  document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+  const tierBtn = document.querySelector(`.tier-btn[data-tier="${d.tier}"]`);
+  if (tierBtn) { tierBtn.classList.add('active'); _tier = d.tier; }
+  transcriptEl.value = d.transcript || '';
+  document.getElementById('deck-url').value = d.deck_url || '';
+  document.getElementById('app-launched').checked = !!d.app_launched;
+  document.getElementById('additional-notes').value = d.additional_notes || '';
+  // Load draft into output area
+  outputCard.classList.add('visible');
+  emailOutput.innerHTML = renderEmailHtml(d.draft_text || '');
+  statusEl.classList.remove('streaming');
+  statusEl.classList.add('done');
+  statusEl.textContent = '✓ Loaded from history';
+  outputMeta.textContent = `${d.client_name} · ${d.tier}`;
+  _currentDraftId = d.id;
+  _currentDraftPlainText = d.draft_text || '';
+  showPostDraftControls();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.copyHistoryDraft = async function(id, btn) {
+  // Use selection-based copy (more reliable for rich-text paste). Find the
+  // rendered email-output div inside this history item and select its contents.
+  const historyItem = btn.closest('.history-item');
+  if (!historyItem) return;
+  const rendered = historyItem.querySelector('.email-output');
+  if (!rendered) return;
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(rendered);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const ok = document.execCommand('copy');
+    selection.removeAllRanges();
+    if (ok) {
+      btn.textContent = '✓ Copied';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    } else {
+      await navigator.clipboard.writeText(rendered.innerText);
+      btn.textContent = '✓ Copied (plain)';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    }
+  } catch (e) { alert('Copy failed: ' + e.message); }
+};
+
+window.deleteHistoryDraft = async function(id) {
+  if (!confirm('Delete this draft from history?')) return;
+  await fetch('/api/drafts/delete', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  });
+  await loadHistory();
+};
+
+loadHistory();  // load history on page load
+
+document.getElementById('copy-btn').addEventListener('click', async () => {
+  try {
+    // Use selection + execCommand('copy') for rich-text copy that survives paste
+    // into Gmail/Docs reliably across browsers. The modern Clipboard API's
+    // ClipboardItem('text/html') was sometimes dropping the HTML format.
+    // execCommand('copy') with a range selection writes BOTH text/html (with
+    // styling, bold, embedded <img>) and text/plain to the clipboard so the
+    // destination app picks the right format.
+    const range = document.createRange();
+    range.selectNodeContents(emailOutput);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const ok = document.execCommand('copy');
+    selection.removeAllRanges();
+    if (ok) {
+      const okEl = document.getElementById('copy-success');
+      okEl.classList.add('show');
+      setTimeout(() => okEl.classList.remove('show'), 1800);
+    } else {
+      // Last-resort fallback to plain text via Clipboard API
+      try {
+        await navigator.clipboard.writeText(emailOutput.innerText);
+        alert('Rich-text copy not supported by this browser - copied as plain text. Bold formatting will be lost.');
+      } catch (e2) {
+        alert('Copy failed. Select the text manually and use Cmd+C.');
+      }
+    }
+  } catch (e) {
+    alert('Copy failed: ' + e.message);
+  }
+});
+</script>
+</body>
+</html>

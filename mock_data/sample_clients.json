@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Acme Manufacturing",
+    "tier": "gold",
+    "ko_deck_url": "https://docs.example.com/presentation/d/SAMPLE_DECK_001/edit",
+    "kickoff_date": "2026-05-21T10:00:00",
+    "stage": "Sales - AM Handoff"
+  },
+  {
+    "name": "Riverstone Holdings",
+    "tier": "silver",
+    "ko_deck_url": "https://docs.example.com/presentation/d/SAMPLE_DECK_002/edit",
+    "kickoff_date": "2026-05-15T14:00:00",
+    "stage": "Eligibility and Claims"
+  },
+  {
+    "name": "Bay Logistics",
+    "tier": "bronze",
+    "ko_deck_url": "",
+    "kickoff_date": null,
+    "stage": "Sales - AM Handoff"
+  },
+  {
+    "name": "Coastal Materials",
+    "tier": "platinum",
+    "ko_deck_url": "https://docs.example.com/presentation/d/SAMPLE_DECK_004/edit",
+    "kickoff_date": "2026-05-10T11:00:00",
+    "stage": "Finance and Legal"
+  }
+]

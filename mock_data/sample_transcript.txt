@@ -1,0 +1,49 @@
+Meeting: Acme Manufacturing <> Implementation Kickoff Call
+============================================================
+Casey Morgan (Implementation PM): Good morning everyone! Thanks for joining today. Let me share my screen — I've got the kickoff agenda up.
+
+Pat Stevens (Acme Manufacturing - HR Director): Good morning Casey, sounds good.
+
+Casey Morgan: Alright, so we're going to walk through a few things today: confirming your plan design, talking about the data feeds we'll need from UMR, the marketing rollout, and what happens between now and your June 1st go-live.
+
+Pat Stevens: Perfect.
+
+Casey Morgan: First — plan design. I've got you down for the HSA plan with the $2,000 individual / $4,000 family deductible, paired with the standard HRA overlay. Did anything change on your side?
+
+Pat Stevens: No, that's still what we want.
+
+Casey Morgan: Great. And just to confirm — eligibility and claims will both come through UMR on a weekly file feed. Is that still accurate?
+
+Pat Stevens: Yes, that's right. Our broker, Lori at Northwest Benefits, has been coordinating that.
+
+Casey Morgan: Wonderful. I'll be working with our Feeds team to get UMR connected. We have an existing relationship with them so I don't think we'll need anything from you on that side — but I'll loop you in if I hit a snag.
+
+Lori Bridges (Northwest Benefits - Broker): Casey, on the COBRA side, can you confirm whether that flows through UMR too?
+
+Casey Morgan: Yes — UMR handles COBRA elections for us, so that's all part of the same feed. No separate vendor needed.
+
+Pat Stevens: That's a relief.
+
+Casey Morgan: Let's talk about open enrollment. We're seeing your OE window is May 18 through May 28. For employees to be able to enroll smoothly, I need a one-time census file by May 25 — this is just employee names, emails, phone numbers, plan elections. Sample template I'll send you in a separate email.
+
+Pat Stevens: Got it. I'll work with my benefits coordinator on that.
+
+Casey Morgan: Perfect. Action items from this for you: send the census file by May 25. From our side, I'll send you the marketing toolkit by end of week — that's posters, email templates, QR codes for sign-up.
+
+Pat Stevens: Will you handle the actual marketing or is that on us?
+
+Casey Morgan: It's a partnership. We provide the materials and we can also send emails directly to your employees if you give us the green light. Most clients prefer to layer their own internal comms on top — branded with your company logo, sent from your HR address.
+
+Pat Stevens: We'll want to do our own. Can you send me everything by Thursday?
+
+Casey Morgan: Absolutely. One more thing — I'd like to schedule our engagement kickoff for ~2 weeks after go-live. Want to put that on the books now?
+
+Pat Stevens: Let's do June 16 at 10am Central.
+
+Casey Morgan: Done. Anyone with any other questions?
+
+Pat Stevens: I think we're good!
+
+Casey Morgan: Perfect. I'll send a follow-up email today recapping all of this and the action items. Talk to you soon!
+
+[End of meeting]
